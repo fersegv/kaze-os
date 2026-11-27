@@ -1,0 +1,10 @@
+[Plugins]
+# Animación de "lámpara mágica" al minimizar
+magiclampEnabled=true
+# Ventanas que se tambalean al moverlas: cambia a true si te mola
+wobblywindowsEnabled=false
+blurEnabled=true
+
+[Effect-blur]
+BlurStrength=10
+NoiseStrength=4

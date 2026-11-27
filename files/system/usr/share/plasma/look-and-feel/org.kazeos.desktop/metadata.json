@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Ferran Garcia" }],
+        "Description": "El tema de Kaze OS",
+        "Id": "org.kazeos.desktop",
+        "License": "GPL-2.0+",
+        "Name": "Kaze OS",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

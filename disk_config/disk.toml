@@ -1,0 +1,9 @@
+# Disco para máquina virtual (qcow2). Usuario de prueba: kaze / contraseña: kaze (cámbiala al entrar)
+[[customizations.user]]
+name = "kaze"
+password = "kaze"
+groups = ["wheel"]
+
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "30 GiB"

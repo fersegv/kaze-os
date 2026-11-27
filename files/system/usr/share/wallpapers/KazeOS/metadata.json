@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Ferran Garcia" }],
+        "Id": "KazeOS",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Kaze"
+    }
+}

@@ -1,0 +1,35 @@
+name: Compilar Kaze OS
+on:
+  schedule:
+    - cron: "00 06 * * *" # se recompila cada día a las 06:00 UTC con las actualizaciones de Fedora
+  push:
+    paths-ignore:
+      - "**.md"
+      - "art/**"
+  pull_request:
+  workflow_dispatch: # botón para lanzarlo a mano
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  bluebuild:
+    name: Compilar imagen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        recipe:
+          - recipe.yml
+    steps:
+      - name: Compilar imagen de Kaze OS
+        uses: blue-build/github-action@v1.14
+        with:
+          recipe: ${{ matrix.recipe }}
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          registry_token: ${{ github.token }}
+          pr_event_number: ${{ github.event.number }}
+          maximize_build_space: true

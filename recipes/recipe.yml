@@ -1,0 +1,68 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Kaze OS — 風
+# La imagen se publica en ghcr.io/<tu-usuario>/kaze-os
+name: kaze-os
+description: Kaze OS — un sistema operativo rápido y bonito basado en Fedora Atomic con KDE Plasma.
+
+# Base: Fedora Kinoite (KDE Plasma) de Universal Blue, con códecs y drivers extra ya incluidos
+base-image: ghcr.io/ublue-os/kinoite-main
+image-version: latest
+
+modules:
+  # 1. Copia todo lo de files/system/ a la raíz del sistema (tema, logo, fondo, configs)
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  # 2. Paquetes del sistema
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - fastfetch              # info del sistema con el logo de Kaze en la terminal
+        - rsms-inter-fonts       # fuente Inter para toda la interfaz
+        - jetbrains-mono-fonts-all # fuente para la terminal y el código
+        - papirus-icon-theme     # iconos Papirus
+        - plymouth-theme-spinner # base de la animación de arranque
+        - htop
+        - git
+
+  # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
+  - type: script
+    scripts:
+      - kaze-branding.sh
+
+  # 4. Nombre del sistema (lo que sale en "Acerca de", el arranque, etc.)
+  - type: os-release
+    properties:
+      NAME: Kaze OS
+      PRETTY_NAME: Kaze OS
+      VARIANT: Viento
+      VARIANT_ID: kaze
+      LOGO: kaze-os
+
+  # 5. Apps que vienen instaladas (se instalan solas en el primer arranque, desde Flathub)
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - com.google.Chrome
+          - com.spotify.Client
+          - com.discordapp.Discord
+          - com.valvesoftware.Steam
+          - org.videolan.VLC
+          - org.libreoffice.LibreOffice
+          - org.kde.gwenview
+          - org.kde.okular
+          - org.kde.kcalc
+          - io.missioncenter.MissionCenter
+          - com.github.tchx84.Flatseal
+
+  # 6. Regenera el initramfs para que salga nuestra pantalla de arranque (dejar casi al final)
+  - type: initramfs
+
+  # 7. Firma de la imagen (necesario para actualizaciones seguras)
+  - type: signing
