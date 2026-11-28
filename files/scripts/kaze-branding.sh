@@ -32,4 +32,8 @@ done
 # Refresca la caché de iconos para que aparezca el logo en el menú
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
+# --- Sesión de Kaze en la pantalla de inicio de sesión ------------------------
+# (Git en Windows no guarda el permiso de ejecución, así que se lo damos aquí)
+chmod 755 /usr/bin/kaze-sesion
+
 echo "Kaze OS: marca aplicada ✓"

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Kaze OS — arranca el escritorio Kaze desde la pantalla de inicio de sesión.
+#
+# Mientras Kaze está en desarrollo, usa la versión que compilas tú en tu carpeta
+# (~/kaze-desktop, con ./kaze.sh). Si hay varias, la más reciente. Cuando Kaze
+# venga instalado en el sistema, usará la de /usr/libexec/kaze.
+#
+# Lo que pasa se guarda en ~/.local/state/kaze/sesion.log (por si algo falla).
+
+registro="$HOME/.local/state/kaze"
+mkdir -p "$registro"
+
+candidatos=()
+for c in "$HOME/kaze-desktop/target/release/kaze-compositor" \
+         "$HOME/kaze-desktop/target/debug/kaze-compositor" \
+         /usr/libexec/kaze/kaze-compositor; do
+  [ -x "$c" ] && candidatos+=("$c")
+done
+
+if [ ${#candidatos[@]} -eq 0 ]; then
+  echo "Kaze: no encuentro el compositor. Compílalo con ./kaze.sh en ~/kaze-desktop" >"$registro/sesion.log"
+  exit 1
+fi
+
+# El más reciente de todos
+kaze=$(ls -t "${candidatos[@]}" | head -n 1)
+echo "Kaze: arrancando $kaze ($(date))" >"$registro/sesion.log"
+exec "$kaze" --sesion >>"$registro/sesion.log" 2>&1

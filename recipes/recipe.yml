@@ -28,6 +28,14 @@ modules:
         - plymouth-theme-spinner # base de la animación de arranque
         - htop
         - git
+        # Para el escritorio Kaze (sesión real): permisos de pantalla/teclado,
+        # barras de GTK y punteros
+        - libseat
+        - gtk4
+        - gtk4-layer-shell
+        - libinput
+        - mesa-libgbm
+        - breeze-cursor-theme
 
   # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
   - type: script
