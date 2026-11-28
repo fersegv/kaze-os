@@ -36,6 +36,7 @@ modules:
         - libinput
         - mesa-libgbm
         - breeze-cursor-theme
+        - xorg-x11-server-Xwayland # apps antiguas de X11 (Steam, juegos, Wine…)
 
   # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
   - type: script
