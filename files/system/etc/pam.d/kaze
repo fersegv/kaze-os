@@ -1,0 +1,5 @@
+#%PAM-1.0
+# Kaze OS — pantalla de bloqueo del escritorio Kaze.
+# Comprueba tu contraseña igual que al iniciar sesión.
+auth       include      login
+account    include      login
