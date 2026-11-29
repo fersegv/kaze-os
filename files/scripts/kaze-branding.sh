@@ -36,4 +36,23 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 # (Git en Windows no guarda el permiso de ejecución, así que se lo damos aquí)
 chmod 755 /usr/bin/kaze-sesion
 
+# --- Llavero de contraseñas ----------------------------------------------------
+# Que la pantalla de inicio de sesión abra el llavero con tu contraseña (Fedora ya
+# lo trae; por si acaso, si no está, se añade al final)
+for pam in /etc/pam.d/sddm /usr/lib/pam.d/sddm; do
+  [ -f "$pam" ] || continue
+  grep -q pam_gnome_keyring "$pam" && continue
+  printf '%s\n' \
+    '-auth       optional      pam_gnome_keyring.so' \
+    '-session    optional      pam_gnome_keyring.so auto_start' >>"$pam"
+  echo "Kaze OS: llavero añadido a $pam"
+done
+
+# --- Kaze Desktop ---------------------------------------------------------------
+if [ -x /usr/bin/kaze-compositor ]; then
+  echo "Kaze OS: Kaze Desktop incluido ($(cat /usr/share/kaze/version 2>/dev/null))"
+else
+  echo "Kaze OS: ¡ojo! no está Kaze Desktop en la imagen" >&2
+fi
+
 echo "Kaze OS: marca aplicada ✓"

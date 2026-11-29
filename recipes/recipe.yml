@@ -3,11 +3,22 @@
 # Kaze OS — 風
 # La imagen se publica en ghcr.io/<tu-usuario>/kaze-os
 name: kaze-os
-description: Kaze OS — un sistema operativo rápido y bonito basado en Fedora Atomic con KDE Plasma.
+description: Kaze OS — un sistema operativo rápido y bonito basado en Fedora Atomic, con su propio escritorio (Kaze).
 
 # Base: Fedora Kinoite (KDE Plasma) de Universal Blue, con códecs y drivers extra ya incluidos
 base-image: ghcr.io/ublue-os/kinoite-main
 image-version: latest
+
+# Kaze Desktop se compila aparte (sobre la misma base, para que use las mismas
+# librerías) y solo se copia el resultado: las herramientas de compilar no acaban
+# en el sistema. Siempre coge lo último de github.com/fersegv/kaze-desktop.
+stages:
+  - name: kaze-desktop
+    from: ghcr.io/ublue-os/kinoite-main:latest
+    modules:
+      - type: script
+        scripts:
+          - compilar-kaze.sh
 
 modules:
   # 1. Copia todo lo de files/system/ a la raíz del sistema (tema, logo, fondo, configs)
@@ -37,6 +48,23 @@ modules:
         - mesa-libgbm
         - breeze-cursor-theme
         - xorg-x11-server-Xwayland # apps antiguas de X11 (Steam, juegos, Wine…)
+        # Lo que usa el escritorio Kaze: llavero de contraseñas (se abre con tu
+        # contraseña al entrar), portales (elegir archivos en las apps de Flatpak),
+        # discos y USB, batería
+        - gnome-keyring
+        - gnome-keyring-pam
+        - xdg-desktop-portal
+        - xdg-desktop-portal-gtk
+        - udisks2
+        - upower
+        - polkit
+
+  # 2b. El escritorio Kaze (compilado en la etapa de arriba): /usr/bin/kaze-*,
+  #     portales, sesión de systemd…
+  - type: copy
+    from: kaze-desktop
+    src: /out/
+    dest: /
 
   # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
   - type: script

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Kaze
-Comment=El escritorio de Kaze OS (en pruebas)
+Comment=El escritorio de Kaze OS
 Exec=/usr/bin/kaze-sesion
 TryExec=/usr/bin/kaze-sesion
 Type=Application
-DesktopNames=Kaze
+DesktopNames=Kaze;GNOME

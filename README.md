@@ -1,8 +1,10 @@
 # Kaze OS 風
 
-Sistema operativo basado en Fedora Atomic con KDE Plasma: logo y fondo propios en tonos oscuros, pantalla de arranque, dock flotante y apps listas desde el primer día.
+Sistema operativo basado en Fedora Atomic con **su propio escritorio, Kaze** (repo `kaze-desktop`), y KDE Plasma de reserva: logo y fondo propios, pantalla de arranque y apps listas desde el primer día.
 
 **Qué trae**
+- **El escritorio Kaze**, compilado dentro de la imagen con lo último de `fersegv/kaze-desktop`, y elegido por defecto en la pantalla de inicio de sesión de un equipo nuevo (Plasma sigue ahí: se elige abajo a la izquierda)
+- Lo que necesita Kaze: llavero de contraseñas que se abre al iniciar sesión, portales para las apps de Flatpak, USB, batería y permisos de administrador
 - Escritorio KDE Plasma en modo oscuro estándar (Breeze Dark), iconos Papirus y fuente Inter
 - Tema extra "Kaze Night" en grises, por si algún día lo quieres (Ajustes → Colores)
 - Dock flotante centrado con el logo de Kaze en el menú de inicio
@@ -42,7 +44,7 @@ Sirve para que tu sistema solo acepte actualizaciones firmadas por ti.
 
 ### 3. Compila el sistema
 1. Ve a la pestaña **Actions** del repo y actívala si te lo pide.
-2. Abre **Compilar Kaze OS → Run workflow**. Tarda entre 15 y 30 minutos.
+2. Abre **Compilar Kaze OS → Run workflow**. Tarda entre 25 y 45 minutos (compila también el escritorio Kaze).
 3. Cuando termine en verde, ve a tu perfil → **Packages → kaze-os → Package settings → Change visibility → Public**.
 
 ### 4. Genera la ISO
@@ -71,6 +73,8 @@ Todo sale de este repositorio. Cambias algo, haces `git push` y GitHub recompila
 
 | Quiero cambiar… | Archivo |
 |---|---|
+| El escritorio Kaze | se compila solo desde `fersegv/kaze-desktop` (etapa `kaze-desktop` de `recipes/recipe.yml`, script `files/scripts/compilar-kaze.sh`) |
+| Cómo arranca la sesión Kaze | `files/system/usr/bin/kaze-sesion` |
 | Programas del sistema | `recipes/recipe.yml` → módulo `dnf` |
 | Apps preinstaladas | `recipes/recipe.yml` → `default-flatpaks` (IDs de flathub.org) |
 | Colores por defecto | `files/system/etc/xdg/kdeglobals` (ColorScheme=) |

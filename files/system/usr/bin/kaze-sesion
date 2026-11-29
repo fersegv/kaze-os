@@ -1,28 +1,52 @@
 #!/usr/bin/env bash
 # Kaze OS — arranca el escritorio Kaze desde la pantalla de inicio de sesión.
 #
-# Mientras Kaze está en desarrollo, usa la versión que compilas tú en tu carpeta
-# (~/kaze-desktop, con ./kaze.sh). Si hay varias, la más reciente. Cuando Kaze
-# venga instalado en el sistema, usará la de /usr/libexec/kaze.
+# Normalmente usa el Kaze que viene con el sistema (/usr/bin/kaze-compositor, se
+# actualiza con Kaze OS). Modo desarrollo: si compilas tu versión con
+# `./kaze.sh --compilar` en ~/kaze-desktop, se usa esa (lo apunta en
+# ~/.local/state/kaze/desarrollo); `./kaze.sh --sistema` vuelve a la del sistema.
+# Si tu versión no consigue arrancar, se usa la del sistema para que no te quedes fuera.
 #
-# Lo que pasa se guarda en ~/.local/state/kaze/sesion.log (por si algo falla).
+# Lo que pasa se guarda en ~/.local/state/kaze/sesion.log (y la vez anterior, en
+# sesion.anterior.log), por si algo falla.
 
 registro="$HOME/.local/state/kaze"
 mkdir -p "$registro"
+[ -f "$registro/sesion.log" ] && mv -f "$registro/sesion.log" "$registro/sesion.anterior.log"
+: >"$registro/sesion.log"
 
-candidatos=()
-for c in "$HOME/kaze-desktop/target/release/kaze-compositor" \
-         "$HOME/kaze-desktop/target/debug/kaze-compositor" \
-         /usr/libexec/kaze/kaze-compositor; do
-  [ -x "$c" ] && candidatos+=("$c")
-done
-
-if [ ${#candidatos[@]} -eq 0 ]; then
-  echo "Kaze: no encuentro el compositor. Compílalo con ./kaze.sh en ~/kaze-desktop" >"$registro/sesion.log"
-  exit 1
+sistema=/usr/bin/kaze-compositor
+desarrollo=""
+if [ -f "$registro/desarrollo" ]; then
+  candidato=$(head -n 1 "$registro/desarrollo")
+  [ -x "$candidato" ] && desarrollo="$candidato"
+fi
+# Un Kaze OS antiguo, sin Kaze dentro: lo que tengas compilado
+if [ ! -x "$sistema" ] && [ -z "$desarrollo" ]; then
+  for c in "$HOME/kaze-desktop/target/release/kaze-compositor" "$HOME/kaze-desktop/target/debug/kaze-compositor"; do
+    if [ -x "$c" ]; then
+      desarrollo="$c"
+      break
+    fi
+  done
 fi
 
-# El más reciente de todos
-kaze=$(ls -t "${candidatos[@]}" | head -n 1)
-echo "Kaze: arrancando $kaze ($(date))" >"$registro/sesion.log"
-exec "$kaze" --sesion >>"$registro/sesion.log" 2>&1
+if [ -n "$desarrollo" ]; then
+  echo "Kaze: arrancando tu versión de desarrollo $desarrollo ($(date))" >>"$registro/sesion.log"
+  inicio=$(date +%s)
+  "$desarrollo" --sesion >>"$registro/sesion.log" 2>&1
+  codigo=$?
+  # Se ha cerrado la sesión con normalidad (o ha funcionado un rato): fin
+  if [ "$codigo" -eq 0 ] || [ $(($(date +%s) - inicio)) -gt 15 ] || [ ! -x "$sistema" ]; then
+    exit "$codigo"
+  fi
+  echo "Kaze: tu versión se ha cerrado nada más arrancar (código $codigo); arranco la del sistema" >>"$registro/sesion.log"
+fi
+
+if [ ! -x "$sistema" ]; then
+  echo "Kaze: no encuentro el compositor. Actualiza Kaze OS (sudo bootc upgrade) o compílalo con ./kaze.sh --compilar en ~/kaze-desktop" >>"$registro/sesion.log"
+  exit 1
+fi
+echo "Kaze: arrancando $sistema ($(date))" >>"$registro/sesion.log"
+[ -f /usr/share/kaze/version ] && echo "Kaze Desktop: $(cat /usr/share/kaze/version)" >>"$registro/sesion.log"
+exec "$sistema" --sesion >>"$registro/sesion.log" 2>&1
