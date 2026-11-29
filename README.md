@@ -61,7 +61,9 @@ Sirve para que tu sistema solo acepte actualizaciones firmadas por ti.
 
 **PC viejo**: graba la ISO en un USB con [Fedora Media Writer](https://fedoraproject.org/workstation/download) y arranca desde él.
 
-En el primer arranque, las apps (Chrome, Spotify…) se instalan solas en segundo plano y avisan con una notificación cuando terminan. Necesitan internet y unos minutos.
+En el primer arranque, si el equipo aún no tiene ninguna cuenta, sale la **Bienvenida de Kaze**: idioma, región y hora, teclado, red, tu cuenta, privacidad, tema y apps (como al estrenar un PC con Windows). Al terminar, entras con tu cuenta. Para volver a verla en un equipo ya configurado: `sudo /usr/libexec/kaze-bienvenida-preparar --forzar && sudo systemctl restart display-manager` (crea otra cuenta).
+
+Las apps (Chrome, Spotify…) se instalan solas en segundo plano y avisan con una notificación cuando terminan. Necesitan internet y unos minutos.
 
 > Si el PC tiene gráfica **NVIDIA**, esta base no lleva sus drivers. Habría que cambiar la imagen base.
 
@@ -75,6 +77,7 @@ Todo sale de este repositorio. Cambias algo, haces `git push` y GitHub recompila
 |---|---|
 | El escritorio Kaze | se compila solo desde `fersegv/kaze-desktop` (etapa `kaze-desktop` de `recipes/recipe.yml`, script `files/scripts/compilar-kaze.sh`) |
 | Cómo arranca la sesión Kaze | `files/system/usr/bin/kaze-sesion` |
+| La Bienvenida del primer arranque | en `fersegv/kaze-desktop` (`kaze-shell/src/bienvenida/` y `sistema/usr/libexec/kaze-bienvenida-*`); aquí solo se activan sus servicios (`recipes/recipe.yml` → módulo `systemd`) |
 | Programas del sistema | `recipes/recipe.yml` → módulo `dnf` |
 | Apps preinstaladas | `recipes/recipe.yml` → `default-flatpaks` (IDs de flathub.org) |
 | Colores por defecto | `files/system/etc/xdg/kdeglobals` (ColorScheme=) |

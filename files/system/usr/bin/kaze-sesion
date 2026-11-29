@@ -10,6 +10,12 @@
 # Lo que pasa se guarda en ~/.local/state/kaze/sesion.log (y la vez anterior, en
 # sesion.anterior.log), por si algo falla.
 
+# Bienvenida de Kaze (primer arranque): la cuenta temporal "kaze-bienvenida" solo
+# enseña la Bienvenida (sin barra ni escritorio, y sin bloquear la pantalla)
+if [ "$(id -un)" = "kaze-bienvenida" ]; then
+  export KAZE_BIENVENIDA=1
+fi
+
 registro="$HOME/.local/state/kaze"
 mkdir -p "$registro"
 [ -f "$registro/sesion.log" ] && mv -f "$registro/sesion.log" "$registro/sesion.anterior.log"
