@@ -26,6 +26,31 @@ test -f /usr/share/wayland-sessions/kaze.desktop
 # sudo: permisos correctos para lo de Kaze (Git en Windows no los guarda)
 [ -f /etc/sudoers.d/kaze ] && chmod 0440 /etc/sudoers.d/kaze
 
+# --- 2b. Arranque más ligero ---------------------------------------------------
+# El catálogo de apps para Discover se rehacía en cada arranque tras actualizar
+# (más de un minuto y medio en equipos lentos). Discover lo hace solo al abrirlo.
+systemctl mask fedora-atomic-desktop-appstream-cache-refresh.service 2>/dev/null || true
+
+# Flathub, listo para instalar apps (antes lo ponía el módulo de apps de serie)
+mkdir -p /etc/flatpak/remotes.d
+if curl -fsSL --retry 3 -o /etc/flatpak/remotes.d/flathub.flatpakrepo https://dl.flathub.org/repo/flathub.flatpakrepo; then
+  echo "Kaze OS: Flathub configurado"
+else
+  rm -f /etc/flatpak/remotes.d/flathub.flatpakrepo
+  echo "Kaze OS: no se ha podido bajar la configuración de Flathub (se pondrá al instalar la primera app)"
+fi
+
+# --- 2c. La pantalla de inicio de sesión, con el fondo de Kaze -------------------
+# Lo normal es /etc/plasmalogin.conf.d/00-kaze.conf; por si esa versión no lo
+# lee, el fondo de serie de Plasma también pasa a ser el de Kaze.
+for imagen in /usr/share/wallpapers/Next/contents/images*/*; do
+  [ -f "$imagen" ] || continue
+  case "$imagen" in
+    *.png) cp -f /usr/share/kaze-os/inicio.png "$imagen" ;;
+    *.jpg | *.jpeg) cp -f /usr/share/kaze-os/inicio.jpg "$imagen" ;;
+  esac
+done
+
 # --- 3. Piezas de Plasma que sobran -------------------------------------------
 # Lo que tiene que seguir en su sitio pase lo que pase
 imprescindibles=()

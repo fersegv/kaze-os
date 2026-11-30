@@ -75,6 +75,8 @@ modules:
       enabled:
         - kaze-bienvenida-preparar.service
         - kaze-bienvenida-apps.service
+        # El menú de arranque "Kaze OS / Windows" (si hay un Windows en el equipo)
+        - kaze-menu-arranque.service
 
   # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
   - type: script
@@ -96,23 +98,9 @@ modules:
       VARIANT_ID: kaze
       LOGO: kaze-os
 
-  # 5. Apps que vienen instaladas (se instalan solas en el primer arranque, desde Flathub)
-  - type: default-flatpaks
-    configurations:
-      - notify: true
-        scope: system
-        install:
-          - com.google.Chrome
-          - com.spotify.Client
-          - com.discordapp.Discord
-          - com.valvesoftware.Steam
-          - org.videolan.VLC
-          - org.libreoffice.LibreOffice
-          - org.kde.gwenview
-          - org.kde.okular
-          - org.kde.kcalc
-          - io.missioncenter.MissionCenter
-          - com.github.tchx84.Flatseal
+  # 5. Apps: Kaze OS no instala ninguna por su cuenta. Las eliges tú en la
+  #    Bienvenida ("Tus apps") y se instalan desde Flathub en segundo plano
+  #    (kaze-bienvenida-apps). Flathub queda configurado en kaze-sin-plasma.sh.
 
   # 6. Regenera el initramfs para que salga nuestra pantalla de arranque (dejar casi al final)
   - type: initramfs

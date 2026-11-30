@@ -1,8 +1,8 @@
 ---
 name: Crear ISO en vivo
 
-# La ISO para probar Kaze OS desde un USB sin instalar nada (y, pronto, instalarlo
-# con nuestro instalador). Se lanza a mano: Actions → "Crear ISO en vivo" → Run workflow.
+# La ISO de Kaze OS: arranca desde un USB y abre el instalador. Lleva Kaze OS
+# dentro (unos 8 GB en total), así que instala sin Internet. Se lanza a mano: Actions → "Crear ISO en vivo" → Run workflow.
 # Usa la última imagen publicada (ghcr.io/<tu-usuario>/kaze-os:latest): espera a que
 # "Compilar Kaze OS" esté en verde antes de lanzarlo.
 on:
@@ -42,6 +42,7 @@ jobs:
 
       - name: Construir Kaze OS en vivo
         run: |
+          df -h /
           sudo podman build \
             --cap-add sys_admin \
             --security-opt label=disable \
@@ -59,6 +60,9 @@ jobs:
             echo "== Los 40 paquetes más grandes (MB) =="
             rpm -qa --queryformat "%{SIZE} %{NAME}\n" | sort -n | tail -n 40 | awk "{ printf \"%6d  %s\n\", \$1 / 1048576, \$2 }"
             echo "== Paquetes: $(rpm -qa | wc -l) =="'
+
+      - name: Sitio libre antes de crear la ISO
+        run: df -h /
 
       - name: Crear la ISO
         id: iso

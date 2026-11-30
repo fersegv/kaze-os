@@ -50,6 +50,17 @@ systemctl enable kaze-vivo-preparar.service
 # Qué imagen instala "Instalar Kaze OS" (la lee /usr/libexec/kaze-instalar)
 echo "imagen=${IMAGEN:-ghcr.io/fersegv/kaze-os:latest}" >> /usr/share/kaze/vivo
 
+# ── 3b. Kaze OS dentro de la ISO: se instala desde el USB, sin Internet ──
+# La misma imagen de la que parte esta ISO, guardada tal cual (formato OCI). El
+# instalador la usa si está (/usr/libexec/kaze-instalar); si no, la descarga.
+if [ "${KAZE_ISO_SIN_IMAGEN:-}" != 1 ]; then
+  rm -rf /usr/share/kaze/imagen
+  skopeo copy --insecure-policy --retry-times 3 \
+    "docker://${IMAGEN:-ghcr.io/fersegv/kaze-os:latest}" "oci:/usr/share/kaze/imagen:latest"
+  test -f /usr/share/kaze/imagen/index.json
+  du -sh /usr/share/kaze/imagen
+fi
+
 # En vivo no hay Bienvenida (no se crea ninguna cuenta) ni apps que instalar solas:
 # todo lo que se descargase iría a la memoria RAM
 mkdir -p /var/lib/kaze
