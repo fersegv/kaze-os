@@ -4,6 +4,8 @@
 # A mano:  sudo podman build --cap-add sys_admin --security-opt label=disable -t kaze-os-vivo vivo/
 ARG IMAGEN=ghcr.io/fersegv/kaze-os:latest
 FROM ${IMAGEN}
+# La imagen de la que parte es también la que el instalador pondrá en el disco
+ARG IMAGEN
 COPY ./src /src
 # (con "bash": al subirlo desde Windows el archivo no queda como ejecutable)
-RUN bash /src/construir.sh && rm -rf /src
+RUN IMAGEN="${IMAGEN}" bash /src/construir.sh && rm -rf /src

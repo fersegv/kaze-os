@@ -47,6 +47,8 @@ cp -a "$AQUI/sistema/." /
 chmod 0755 /usr/libexec/kaze-vivo-preparar
 chmod 0440 /etc/sudoers.d/kaze-vivo
 systemctl enable kaze-vivo-preparar.service
+# Qué imagen instala "Instalar Kaze OS" (la lee /usr/libexec/kaze-instalar)
+echo "imagen=${IMAGEN:-ghcr.io/fersegv/kaze-os:latest}" >> /usr/share/kaze/vivo
 
 # En vivo no hay Bienvenida (no se crea ninguna cuenta) ni apps que instalar solas:
 # todo lo que se descargase iría a la memoria RAM
