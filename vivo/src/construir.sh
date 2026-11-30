@@ -62,8 +62,8 @@ for unidad in user-flatpak-setup.service user-flatpak-setup.timer flatpak-user-u
   systemctl --global mask "$unidad" || true
 done
 
-# Nombre del equipo e idioma (español, si el sistema lo trae)
-echo "kaze-os" >/etc/hostname
+# Idioma (español, si el sistema lo trae). El nombre del equipo va en el menú de
+# arranque (systemd.hostname=kaze-os): /etc/hostname aquí no se guarda
 if locale -a 2>/dev/null | grep -qi '^es_ES\.utf-\?8$'; then
   echo 'LANG=es_ES.UTF-8' >/etc/locale.conf
 fi

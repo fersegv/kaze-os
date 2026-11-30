@@ -6,8 +6,8 @@ grub2:
   timeout: 5
   entries:
     - name: "Kaze OS"
-      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=KAZE-OS enforcing=0 rd.live.image"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=KAZE-OS enforcing=0 rd.live.image systemd.hostname=kaze-os"
       initrd: "/images/pxeboot/initrd.img"
     - name: "Kaze OS (modo seguro de graficos)"
-      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=KAZE-OS enforcing=0 rd.live.image nomodeset"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=KAZE-OS enforcing=0 rd.live.image nomodeset systemd.hostname=kaze-os"
       initrd: "/images/pxeboot/initrd.img"
