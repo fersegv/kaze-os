@@ -8,6 +8,9 @@ AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # /root es un enlace a /var/roothome: que exista
 mkdir -p "$(realpath -m /root)"
+# En la imagen /var viene casi vacío: dracut necesita /var/tmp
+mkdir -p /var/tmp
+chmod 1777 /var/tmp
 
 # ── 1. Arranque en vivo: un initramfs que sabe montar el sistema desde el USB ──
 dnf install -y dracut-live
