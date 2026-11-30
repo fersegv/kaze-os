@@ -3,7 +3,7 @@
   "logo": {
     "type": "file",
     "source": "/usr/share/kaze-os/fastfetch-logo.txt",
-    "color": { "1": "white", "2": "light_black" },
+    "color": { "1": "white" },
     "padding": { "right": 3 }
   },
   "display": { "separator": "  ", "color": { "keys": "white" } },
