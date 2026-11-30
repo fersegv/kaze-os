@@ -55,7 +55,9 @@ echo "imagen=${IMAGEN:-ghcr.io/fersegv/kaze-os:latest}" >> /usr/share/kaze/vivo
 # instalador la usa si está (/usr/libexec/kaze-instalar); si no, la descarga.
 if [ "${KAZE_ISO_SIN_IMAGEN:-}" != 1 ]; then
   rm -rf /usr/share/kaze/imagen
-  skopeo copy --insecure-policy --retry-times 3 \
+  # (sin las firmas: el formato OCI en disco no las admite; el sistema instalado
+  # comprueba las firmas al actualizarse desde ghcr.io)
+  skopeo copy --insecure-policy --remove-signatures --retry-times 3 \
     "docker://${IMAGEN:-ghcr.io/fersegv/kaze-os:latest}" "oci:/usr/share/kaze/imagen:latest"
   test -f /usr/share/kaze/imagen/index.json
   du -sh /usr/share/kaze/imagen
