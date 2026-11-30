@@ -70,9 +70,9 @@ Las apps (Chrome, Spotify…) se instalan solas en segundo plano y avisan con un
 ---
 
 
-## ISO en vivo (probar sin instalar)
+## La ISO: el instalador de Kaze OS
 
-En **Actions → "Crear ISO en vivo" → Run workflow** se crea `kaze-os-vivo.iso` (se descarga en *Artifacts*). Al arrancar un PC o una máquina virtual desde ella, entra directo en Kaze sin tocar el disco: todo va en la memoria y se pierde al apagar. Sale una tarjeta con **Probar Kaze OS** e **Instalar Kaze OS**. **Instalar Kaze OS** abre el instalador propio de Kaze: comprueba el equipo (Internet, corriente, memoria, arranque), te deja elegir el disco viendo qué hay en cada uno, y descarga e instala Kaze OS (hace falta Internet: baja unos 4 GB). Al reiniciar te recibe la Bienvenida para crear tu cuenta.
+En **Actions → "Crear ISO en vivo" → Run workflow** se crea `kaze-os-vivo.iso` (se descarga en *Artifacts*). Al arrancar un PC o una máquina virtual desde ella no se entra en el escritorio: sale directamente el **instalador de Kaze**, a pantalla completa, como al instalar Windows. Comprueba el equipo (Internet —con su propio paso para conectarse al wifi—, corriente, memoria, arranque), te deja elegir el disco viendo qué hay en cada uno (mínimo 25 GB, mejor 64), y descarga e instala Kaze OS (unos 5 GB), que queda comprimido en el disco. Al reiniciar te recibe la Bienvenida para crear tu cuenta y, al terminarla, entras directamente en Kaze.
 
 - Solo arranca en **UEFI** (los PC de los últimos 10 años). En VirtualBox: Configuración → Sistema → **Habilitar EFI**, y al menos 4 GB de memoria.
 - Cómo se hace: `vivo/Containerfile` parte de la imagen de Kaze OS y `vivo/src/construir.sh` le añade el arranque en vivo (dracut-live), la cuenta `vivo` sin contraseña que entra sola, y el menú de arranque (`vivo/src/iso.yaml`). [Titanoboa](https://github.com/ublue-os/titanoboa) lo convierte en ISO.

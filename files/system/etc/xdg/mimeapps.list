@@ -3,3 +3,5 @@ x-scheme-handler/http=com.google.Chrome.desktop
 x-scheme-handler/https=com.google.Chrome.desktop
 text/html=com.google.Chrome.desktop
 application/xhtml+xml=com.google.Chrome.desktop
+# Las carpetas se abren con el explorador de Kaze
+inode/directory=os.kaze.Archivos.desktop

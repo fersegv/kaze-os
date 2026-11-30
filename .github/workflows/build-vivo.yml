@@ -49,6 +49,17 @@ jobs:
             --tag localhost/kaze-os-vivo:latest \
             ./vivo
 
+      # Para saber en qué se va el sitio (se ve en el registro de este paso)
+      - name: Qué ocupa Kaze OS
+        continue-on-error: true
+        run: |
+          sudo podman run --rm --entrypoint /bin/bash localhost/kaze-os-vivo:latest -c '
+            echo "== Carpetas =="; du -xsm /usr /usr/lib /usr/lib64 /usr/share /usr/bin /usr/libexec 2>/dev/null
+            echo "== Lo más grande de /usr/share =="; du -xsm /usr/share/* 2>/dev/null | sort -n | tail -n 15
+            echo "== Los 40 paquetes más grandes (MB) =="
+            rpm -qa --queryformat "%{SIZE} %{NAME}\n" | sort -n | tail -n 40 | awk "{ printf \"%6d  %s\n\", \$1 / 1048576, \$2 }"
+            echo "== Paquetes: $(rpm -qa | wc -l) =="'
+
       - name: Crear la ISO
         id: iso
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416 # main (28 nov 2026)

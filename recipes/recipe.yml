@@ -81,6 +81,12 @@ modules:
     scripts:
       - kaze-branding.sh
 
+  # 3b. Fuera lo de Plasma que Kaze no usa: su asistente de primer arranque, su
+  #     sesión en la pantalla de inicio y las piezas del escritorio que sobran
+  - type: script
+    scripts:
+      - kaze-sin-plasma.sh
+
   # 4. Nombre del sistema (lo que sale en "Acerca de", el arranque, etc.)
   - type: os-release
     properties:
