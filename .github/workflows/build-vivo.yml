@@ -1,0 +1,73 @@
+---
+name: Crear ISO en vivo
+
+# La ISO para probar Kaze OS desde un USB sin instalar nada (y, pronto, instalarlo
+# con nuestro instalador). Se lanza a mano: Actions → "Crear ISO en vivo" → Run workflow.
+# Usa la última imagen publicada (ghcr.io/<tu-usuario>/kaze-os:latest): espera a que
+# "Compilar Kaze OS" esté en verde antes de lanzarlo.
+on:
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: "kaze-os" # igual que "name:" en recipes/recipe.yml
+  IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"
+  DEFAULT_TAG: "latest"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    name: Crear la ISO en vivo
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Liberar espacio en disco
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Descargar el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Preparar entorno
+        run: |
+          echo "IMAGEN=${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${DEFAULT_TAG}" >> "${GITHUB_ENV}"
+
+      - name: Entrar en el registro de imágenes
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Construir Kaze OS en vivo
+        run: |
+          sudo podman build \
+            --cap-add sys_admin \
+            --security-opt label=disable \
+            --build-arg "IMAGEN=${IMAGEN}" \
+            --tag localhost/kaze-os-vivo:latest \
+            ./vivo
+
+      - name: Crear la ISO
+        id: iso
+        uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416 # main (28 nov 2026)
+        with:
+          image-ref: localhost/kaze-os-vivo:latest
+
+      - name: Poner nombre a la ISO
+        run: |
+          mkdir -p salida
+          mv "${{ steps.iso.outputs.iso-dest }}" salida/kaze-os-vivo.iso
+          (cd salida && sha256sum kaze-os-vivo.iso | tee kaze-os-vivo.iso.sha256)
+          ls -lh salida
+
+      - name: Subir la ISO (descárgala en "Artifacts")
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kaze-os-vivo
+          path: salida/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          overwrite: true

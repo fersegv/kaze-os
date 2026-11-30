@@ -1,0 +1,9 @@
+# Kaze OS en vivo: la imagen de Kaze OS preparada para arrancar desde un USB sin
+# instalar nada. La convierte en ISO el workflow "Crear ISO en vivo" (con Titanoboa).
+#
+# A mano:  sudo podman build --cap-add sys_admin --security-opt label=disable -t kaze-os-vivo vivo/
+ARG IMAGEN=ghcr.io/fersegv/kaze-os:latest
+FROM ${IMAGEN}
+COPY ./src /src
+# (con "bash": al subirlo desde Windows el archivo no queda como ejecutable)
+RUN bash /src/construir.sh && rm -rf /src

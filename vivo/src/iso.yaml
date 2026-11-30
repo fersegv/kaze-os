@@ -1,0 +1,13 @@
+# El menú de arranque del USB (lo lee Titanoboa). La etiqueta tiene que ser la
+# misma que la de root=live:CDLABEL=…
+label: "KAZE-OS"
+grub2:
+  default: 0
+  timeout: 5
+  entries:
+    - name: "Kaze OS"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=KAZE-OS enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "Kaze OS (modo seguro de graficos)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=KAZE-OS enforcing=0 rd.live.image nomodeset"
+      initrd: "/images/pxeboot/initrd.img"

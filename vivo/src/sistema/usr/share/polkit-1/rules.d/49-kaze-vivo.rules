@@ -1,0 +1,8 @@
+// Kaze OS en vivo: la cuenta "vivo" no tiene contraseña, así que no se le pide
+// (montar discos, wifi, instalar…). Esta regla solo existe en la ISO en vivo.
+polkit.addRule(function (accion, sujeto) {
+  if (sujeto.user === "vivo") {
+    return polkit.Result.YES;
+  }
+  return polkit.Result.NOT_HANDLED;
+});

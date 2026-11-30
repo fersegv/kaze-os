@@ -1,0 +1,12 @@
+[Unit]
+Description=Kaze OS en vivo: preparar la cuenta
+After=systemd-sysusers.service systemd-tmpfiles-setup.service local-fs.target
+Before=display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/kaze-vivo-preparar
+
+[Install]
+WantedBy=multi-user.target graphical.target

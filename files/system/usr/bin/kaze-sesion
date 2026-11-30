@@ -16,6 +16,12 @@ if [ "$(id -un)" = "kaze-bienvenida" ]; then
   export KAZE_BIENVENIDA=1
 fi
 
+# Kaze OS en vivo (arrancado desde el USB): la cuenta no tiene contraseña, así
+# que la pantalla no se bloquea
+if [ -e /usr/share/kaze/vivo ]; then
+  export KAZE_VIVO=1
+fi
+
 registro="$HOME/.local/state/kaze"
 mkdir -p "$registro"
 [ -f "$registro/sesion.log" ] && mv -f "$registro/sesion.log" "$registro/sesion.anterior.log"

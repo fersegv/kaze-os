@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar Kaze OS
+Comment=Instala Kaze OS en este equipo
+Exec=kaze-shell --instalar
+Icon=os.kaze.Instalar
+Categories=System;
+StartupNotify=false

@@ -1,0 +1,14 @@
+#!/usr/bin/bash
+# Kaze OS en vivo: crea la cuenta "vivo" al arrancar desde el USB (sin contraseña;
+# todo lo que haga se queda en la memoria y se pierde al apagar).
+# Se crea al arrancar y no al hacer la ISO porque en la ISO todos los archivos son
+# de root: su carpeta personal no sería suya.
+set -u
+
+# /home es un enlace a /var/home: que exista
+mkdir -p "$(realpath -m /home)"
+if ! getent passwd vivo >/dev/null; then
+  useradd --create-home --comment "Kaze OS" --groups wheel --shell /bin/bash vivo || exit 1
+fi
+passwd -d vivo >/dev/null
+exit 0
