@@ -69,6 +69,11 @@ modules:
         - polkit
         # La Bienvenida del primer arranque crea tu cuenta con AccountsService
         - accountsservice
+        # El orden de arranque del equipo (Kaze OS primero), la llave de los drivers
+        # con el arranque seguro y los nombres de las tarjetas gráficas
+        - efibootmgr
+        - mokutil
+        - hwdata
 
   # 2b. El escritorio Kaze (compilado en la etapa de arriba): /usr/bin/kaze-*,
   #     portales, sesión de systemd…

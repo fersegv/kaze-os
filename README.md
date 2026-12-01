@@ -80,7 +80,7 @@ En **Actions → "Crear ISO en vivo" → Run workflow** se crea `kaze-os-vivo.is
 
 ## Gráficas NVIDIA
 
-Además de `kaze-os` se publica `kaze-os-nvidia`: la misma imagen con los drivers de NVIDIA dentro (`recipes/recipe-nvidia.yml`). No hay que elegir nada: si Kaze OS arranca en un equipo con una gráfica NVIDIA moderna (GTX 16xx, RTX 20xx o posterior), se pasa solo a esa versión la primera vez que tiene Internet, te avisa cuando está descargada y se activa al reiniciar. Con el arranque seguro (Secure Boot) activado hay que aceptar una vez la llave de los drivers en la pantalla azul que sale al reiniciar (contraseña `kazeos`); Kaze te lo explica en una notificación.
+Además de `kaze-os` se publica `kaze-os-nvidia`: la misma imagen con los drivers de NVIDIA dentro (`recipes/recipe-nvidia.yml`). Si Kaze OS arranca en un equipo con una gráfica NVIDIA moderna (GTX 16xx, RTX 20xx o posterior), descarga esa versión en segundo plano la primera vez que tiene Internet (o cuando se le pide en Configuración → Gráfica), avisa cuando está y se activa al reiniciar. Mientras tanto, y siempre que los drivers de NVIDIA no puedan cargar, la gráfica va con el driver libre (nouveau). Con el arranque seguro (Secure Boot) activado hay que aceptar una vez la llave de los drivers en la pantalla azul que sale al reiniciar (contraseña `kazeos`): la llave se deja pedida al terminar la descarga y Configuración → Gráfica enseña los cuatro pasos.
 
 - Para volver a la versión normal: `sudo bootc rollback` (o elegir la entrada anterior en el menú de arranque).
 - Si cambias algo en `recipe.yml`, cámbialo también en `recipe-nvidia.yml`: son iguales salvo el bloque "NVIDIA".

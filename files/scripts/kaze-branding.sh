@@ -29,6 +29,16 @@ for d in /usr/share/plasma/look-and-feel/org.fedoraproject.fedora.desktop/conten
   sed -i 's/^Image=.*/Image=KazeOS/' "$d/defaults"
 done
 
+# El fondo "por defecto" del sistema (el que usa la pantalla de inicio de sesión
+# si no encuentra otro) apunta al de Fedora: que apunte al de Kaze
+for nombre in Default Next; do
+  enlace=/usr/share/wallpapers/$nombre
+  if [ -L "$enlace" ]; then
+    ln -sfn KazeOS "$enlace"
+    echo "Kaze OS: fondo $nombre -> KazeOS"
+  fi
+done
+
 # Refresca la caché de iconos para que aparezca el logo en el menú
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
