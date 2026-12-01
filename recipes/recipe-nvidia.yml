@@ -95,6 +95,10 @@ modules:
         # drivers (kaze-os-nvidia, en recipe-nvidia.yml)
         - kaze-grafica-cambiar.service
         - kaze-grafica.service
+        # Lo que necesita cada modelo de equipo, y la suspensión vigilada: si un
+        # equipo no despierta, Kaze lo nota en el siguiente arranque y lo arregla
+        - kaze-equipo.service
+        - kaze-suspension.service
 
   # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
   - type: script

@@ -14,22 +14,14 @@ if ! find /usr/lib/modules -name 'nvidia*.ko*' | grep -q .; then
 fi
 
 # Al arrancar: el driver libre (nouveau) fuera y el de NVIDIA llevando la
-# pantalla. Kaze, como todos los escritorios Wayland, lo necesita así.
+# pantalla. Kaze, como todos los escritorios Wayland, lo necesita así. Al
+# suspender, el driver abierto guarda y recupera solo la memoria de la gráfica
+# si recibe los avisos del kernel (no usa los servicios nvidia-suspend/resume
+# del driver cerrado).
 mkdir -p /usr/lib/bootc/kargs.d
 cat >/usr/lib/bootc/kargs.d/10-kaze-nvidia.toml <<'FIN'
-kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1", "nvidia-drm.fbdev=1", "nvidia.NVreg_PreserveVideoMemoryAllocations=1"]
+kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1", "nvidia-drm.fbdev=1", "nvidia.NVreg_UseKernelSuspendNotifiers=1"]
 FIN
-
-# Suspender y despertar: la gráfica guarda lo que tiene en memoria antes de
-# dormir y lo recupera al volver (si no, al despertar la pantalla se queda en
-# negro). Lo hacen estos servicios del propio driver.
-for servicio in nvidia-suspend nvidia-resume nvidia-hibernate nvidia-suspend-then-hibernate; do
-  if [ -e "/usr/lib/systemd/system/$servicio.service" ]; then
-    systemctl enable "$servicio.service" || echo "Aviso: no se ha podido activar $servicio"
-  else
-    echo "Aviso: no está $servicio.service"
-  fi
-done
 
 # La llave con la que van firmados los drivers (hace falta con el arranque seguro)
 test -f /etc/pki/akmods/certs/akmods-ublue.der || echo "Aviso: no está la llave de los drivers"

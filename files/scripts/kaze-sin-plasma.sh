@@ -40,6 +40,17 @@ else
   echo "Kaze OS: no se ha podido bajar la configuración de Flathub (se pondrá al instalar la primera app)"
 fi
 
+# Piezas de KDE que se ponían en marcha solas al entrar en Kaze sin que nada
+# las use: el servicio de avisos "push" de KDE, su monedero de contraseñas (Kaze
+# usa el llavero), KDE Connect y el agente de pruebas de ubicación
+systemctl --global mask kunifiedpush-distributor.service 2>/dev/null || true
+for pam in /etc/pam.d/* /usr/lib/pam.d/*; do
+  [ -f "$pam" ] && grep -q pam_kwallet "$pam" && sed -i '/pam_kwallet/d' "$pam"
+done
+for inicio in org.kde.kunifiedpush-distributor org.kde.kdeconnect.daemon geoclue-demo-agent; do
+  rm -fv "/etc/xdg/autostart/$inicio.desktop"
+done
+
 # --- 2c. La pantalla de inicio de sesión, con el fondo de Kaze -------------------
 # Lo normal es /etc/plasmalogin.conf.d/00-kaze.conf; por si esa versión no lo
 # lee, el fondo de serie de Plasma también pasa a ser el de Kaze.
