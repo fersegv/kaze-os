@@ -58,6 +58,15 @@ for pam in /etc/pam.d/sddm /usr/lib/pam.d/sddm; do
   echo "Kaze OS: llavero añadido a $pam"
 done
 
+# --- Actualizaciones que no se pierden -----------------------------------------
+# Kaze OS guarda /boot dentro del propio sistema. systemd, por su cuenta, monta
+# además ahí la partición de arranque (EFI) cuando alguien la mira; al apagar,
+# la actualización descargada intenta escribir en /boot, se encuentra con ese
+# montaje y falla ("Remounting /boot read-write: Invalid argument"): se arranca
+# otra vez con la versión de antes. Sin ese montaje automático, se aplica bien.
+mkdir -p /etc/systemd/system
+ln -sfn /dev/null /etc/systemd/system/boot.automount
+
 # --- Kaze Desktop ---------------------------------------------------------------
 if [ -x /usr/bin/kaze-compositor ]; then
   echo "Kaze OS: Kaze Desktop incluido ($(cat /usr/share/kaze/version 2>/dev/null))"
