@@ -1,0 +1,132 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Kaze OS — 風 (versión con los drivers de NVIDIA)
+#
+# Es Kaze OS tal cual (recipe.yml) más los drivers de NVIDIA. No hay que elegirla
+# a mano: un Kaze OS normal que arranca en un equipo con una gráfica NVIDIA
+# moderna (GTX 16xx, RTX 20xx o posterior) se pasa solo a esta versión
+# (kaze-grafica, en kaze-desktop) y sigue actualizándose desde ella.
+#
+# Todo lo demás tiene que ir igual que en recipe.yml: si cambias algo allí,
+# cámbialo aquí también. Lo único propio de esta receta es el bloque "NVIDIA".
+#
+# La imagen se publica en ghcr.io/<tu-usuario>/kaze-os-nvidia
+name: kaze-os-nvidia
+description: Kaze OS con los drivers de NVIDIA — un sistema operativo rápido y bonito basado en Fedora Atomic, con su propio escritorio (Kaze).
+
+# Base: Fedora Kinoite (KDE Plasma) de Universal Blue, con códecs y drivers extra ya incluidos
+base-image: ghcr.io/ublue-os/kinoite-main
+image-version: latest
+
+# Kaze Desktop se compila aparte (sobre la misma base, para que use las mismas
+# librerías) y solo se copia el resultado: las herramientas de compilar no acaban
+# en el sistema. Siempre coge lo último de github.com/fersegv/kaze-desktop.
+stages:
+  - name: kaze-desktop
+    from: ghcr.io/ublue-os/kinoite-main:latest
+    modules:
+      - type: script
+        scripts:
+          - compilar-kaze.sh
+
+modules:
+  # 1. Copia todo lo de files/system/ a la raíz del sistema (tema, logo, fondo, configs)
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  # 2. Paquetes del sistema
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - fastfetch              # info del sistema con el logo de Kaze en la terminal
+        - rsms-inter-fonts       # fuente Inter para toda la interfaz
+        - jetbrains-mono-fonts-all # fuente para la terminal y el código
+        - papirus-icon-theme     # iconos Papirus
+        - plymouth-theme-spinner # base de la animación de arranque
+        - htop
+        - git
+        # Para el escritorio Kaze (sesión real): permisos de pantalla/teclado,
+        # barras de GTK y punteros
+        - libseat
+        - gtk4
+        - gtk4-layer-shell
+        - libinput
+        - mesa-libgbm
+        - breeze-cursor-theme
+        - xorg-x11-server-Xwayland # apps antiguas de X11 (Steam, juegos, Wine…)
+        # Lo que usa el escritorio Kaze: llavero de contraseñas (se abre con tu
+        # contraseña al entrar), portales (elegir archivos en las apps de Flatpak),
+        # discos y USB, batería
+        - gnome-keyring
+        - gnome-keyring-pam
+        - xdg-desktop-portal
+        - xdg-desktop-portal-gtk
+        - udisks2
+        - upower
+        - polkit
+        # La Bienvenida del primer arranque crea tu cuenta con AccountsService
+        - accountsservice
+
+  # 2b. El escritorio Kaze (compilado en la etapa de arriba): /usr/bin/kaze-*,
+  #     portales, sesión de systemd…
+  - type: copy
+    from: kaze-desktop
+    src: /out/
+    dest: /
+
+  # 2c. La Bienvenida de Kaze en el primer arranque (idioma, región, teclado, red,
+  #     tu cuenta, privacidad, tema y apps) y la instalación de las apps elegidas
+  - type: systemd
+    system:
+      enabled:
+        - kaze-bienvenida-preparar.service
+        - kaze-bienvenida-apps.service
+        # El menú de arranque "Kaze OS / Windows" (si hay un Windows en el equipo)
+        - kaze-menu-arranque.service
+        # Con una gráfica NVIDIA, el sistema se pasa solo a la versión con sus
+        # drivers (kaze-os-nvidia, en recipe-nvidia.yml)
+        - kaze-grafica-cambiar.service
+        - kaze-grafica.service
+
+  # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
+  - type: script
+    scripts:
+      - kaze-branding.sh
+
+  # 3b. Fuera lo de Plasma que Kaze no usa: su asistente de primer arranque, su
+  #     sesión en la pantalla de inicio y las piezas del escritorio que sobran
+  - type: script
+    scripts:
+      - kaze-sin-plasma.sh
+
+  # 4. Nombre del sistema (lo que sale en "Acerca de", el arranque, etc.)
+  - type: os-release
+    properties:
+      NAME: Kaze OS
+      PRETTY_NAME: Kaze OS
+      VARIANT: Viento
+      VARIANT_ID: kaze
+      LOGO: kaze-os
+
+  # 5. Apps: Kaze OS no instala ninguna por su cuenta. Las eliges tú en la
+  #    Bienvenida ("Tus apps") y se instalan desde Flathub en segundo plano
+  #    (kaze-bienvenida-apps). Flathub queda configurado en kaze-sin-plasma.sh.
+
+  # NVIDIA. Los drivers abiertos de NVIDIA ya compilados para este kernel (los
+  # prepara Universal Blue cada día) y lo que necesitan alrededor.
+  - type: akmods
+    base: main
+    install: []
+    nvidia-driver: nvidia-open
+  - type: script
+    scripts:
+      - kaze-nvidia.sh
+
+  # 6. Regenera el initramfs para que salga nuestra pantalla de arranque (dejar casi al final)
+  - type: initramfs
+
+  # 7. Firma de la imagen (necesario para actualizaciones seguras)
+  - type: signing

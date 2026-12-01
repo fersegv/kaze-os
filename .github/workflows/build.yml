@@ -24,6 +24,8 @@ jobs:
       matrix:
         recipe:
           - recipe.yml
+          # La misma imagen con los drivers de NVIDIA (kaze-os-nvidia)
+          - recipe-nvidia.yml
     steps:
       - name: Compilar imagen de Kaze OS
         uses: blue-build/github-action@v1.14

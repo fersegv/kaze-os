@@ -78,6 +78,13 @@ En **Actions → "Crear ISO en vivo" → Run workflow** se crea `kaze-os-vivo.is
 - Cómo se hace: `vivo/Containerfile` parte de la imagen de Kaze OS y `vivo/src/construir.sh` le añade el arranque en vivo (dracut-live), la cuenta `vivo` sin contraseña que entra sola, y el menú de arranque (`vivo/src/iso.yaml`). [Titanoboa](https://github.com/ublue-os/titanoboa) lo convierte en ISO.
 - Usa la última imagen publicada: espera a que "Compilar Kaze OS" esté en verde.
 
+## Gráficas NVIDIA
+
+Además de `kaze-os` se publica `kaze-os-nvidia`: la misma imagen con los drivers de NVIDIA dentro (`recipes/recipe-nvidia.yml`). No hay que elegir nada: si Kaze OS arranca en un equipo con una gráfica NVIDIA moderna (GTX 16xx, RTX 20xx o posterior), se pasa solo a esa versión la primera vez que tiene Internet, te avisa cuando está descargada y se activa al reiniciar. Con el arranque seguro (Secure Boot) activado hay que aceptar una vez la llave de los drivers en la pantalla azul que sale al reiniciar (contraseña `kazeos`); Kaze te lo explica en una notificación.
+
+- Para volver a la versión normal: `sudo bootc rollback` (o elegir la entrada anterior en el menú de arranque).
+- Si cambias algo en `recipe.yml`, cámbialo también en `recipe-nvidia.yml`: son iguales salvo el bloque "NVIDIA".
+
 ## Cómo se modifica
 
 Todo sale de este repositorio. Cambias algo, haces `git push` y GitHub recompila. Los PCs con Kaze OS se actualizan solos.

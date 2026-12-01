@@ -77,6 +77,10 @@ modules:
         - kaze-bienvenida-apps.service
         # El menú de arranque "Kaze OS / Windows" (si hay un Windows en el equipo)
         - kaze-menu-arranque.service
+        # Con una gráfica NVIDIA, el sistema se pasa solo a la versión con sus
+        # drivers (kaze-os-nvidia, en recipe-nvidia.yml)
+        - kaze-grafica-cambiar.service
+        - kaze-grafica.service
 
   # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
   - type: script
