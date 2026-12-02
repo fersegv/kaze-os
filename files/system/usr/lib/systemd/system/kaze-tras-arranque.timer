@@ -1,0 +1,10 @@
+[Unit]
+Description=Kaze OS: mantenimiento un par de minutos después de arrancar
+ConditionPathExists=/usr/share/kaze/tras-arranque
+
+[Timer]
+OnBootSec=2min
+AccuracySec=20s
+
+[Install]
+WantedBy=timers.target

@@ -14,6 +14,39 @@
 #    apps no se tocan.
 set -euo pipefail
 
+# Saca un servicio del arranque y lo deja para un par de minutos después
+# (kaze-tras-arranque.timer): tareas de mantenimiento que no hacen falta para
+# llegar al escritorio y que, en pleno arranque, compiten por el disco con todo
+# lo demás. Los que ya llevan su condición "solo tras actualizar" no se tocan.
+aplazar() {
+  local unidad=$1 archivo="" carpeta enlace quitado=0
+  for carpeta in /usr/lib/systemd/system /etc/systemd/system; do
+    [ -f "$carpeta/$unidad" ] && archivo="$carpeta/$unidad"
+  done
+  if [ -z "$archivo" ]; then
+    echo "Kaze OS: $unidad no está en esta imagen"
+    return 0
+  fi
+  echo "Kaze OS: $archivo:"
+  cat "$archivo"
+  if grep -q '^ConditionNeedsUpdate' "$archivo"; then
+    echo "Kaze OS: $unidad solo corre tras actualizar: se queda como está"
+    return 0
+  fi
+  for enlace in /usr/lib/systemd/system/*.wants/"$unidad" /etc/systemd/system/*.wants/"$unidad"; do
+    [ -L "$enlace" ] || continue
+    rm -f "$enlace"
+    quitado=1
+  done
+  if [ "$quitado" -eq 0 ]; then
+    echo "Kaze OS: $unidad no arranca por su cuenta: se queda como está"
+    return 0
+  fi
+  mkdir -p /usr/share/kaze
+  grep -qxF "$unidad" /usr/share/kaze/tras-arranque 2>/dev/null || echo "$unidad" >>/usr/share/kaze/tras-arranque
+  echo "Kaze OS: $unidad pasa a un par de minutos después del arranque"
+}
+
 # --- 1. El asistente de KDE --------------------------------------------------
 systemctl disable plasma-setup.service 2>/dev/null || true
 systemctl mask plasma-setup.service 2>/dev/null || true
@@ -31,6 +64,24 @@ test -f /usr/share/wayland-sessions/kaze.desktop
 # (más de un minuto y medio en equipos lentos). Discover lo hace solo al abrirlo.
 systemctl mask fedora-atomic-desktop-appstream-cache-refresh.service 2>/dev/null || true
 
+# El índice de las páginas de manual se rehacía en pleno arranque
+aplazar fedora-atomic-desktop-mandb-update.service
+
+# Los certificados del sistema se regeneraban en cada arranque (un par de
+# segundos antes de casi todo lo demás). Solo hace falta tras una actualización.
+certificados=/usr/lib/systemd/system/bootc-update-ca-trust.service
+if [ -f "$certificados" ]; then
+  echo "Kaze OS: $certificados:"
+  cat "$certificados"
+  if grep -q '^ConditionNeedsUpdate' "$certificados"; then
+    echo "Kaze OS: los certificados ya se regeneran solo tras actualizar"
+  else
+    mkdir -p "$certificados.d"
+    printf '%s\n' '[Unit]' 'ConditionNeedsUpdate=/etc' 'Before=systemd-update-done.service' >"$certificados.d/10-kaze.conf"
+    echo "Kaze OS: los certificados se regeneran solo tras actualizar"
+  fi
+fi
+
 # Flathub, listo para instalar apps (antes lo ponía el módulo de apps de serie)
 mkdir -p /etc/flatpak/remotes.d
 if curl -fsSL --retry 3 -o /etc/flatpak/remotes.d/flathub.flatpakrepo https://dl.flathub.org/repo/flathub.flatpakrepo; then
@@ -42,12 +93,13 @@ fi
 
 # Piezas de KDE que se ponían en marcha solas al entrar en Kaze sin que nada
 # las use: el servicio de avisos "push" de KDE, su monedero de contraseñas (Kaze
-# usa el llavero), KDE Connect y el agente de pruebas de ubicación
+# usa el llavero), KDE Connect, el agente de pruebas de ubicación y la pasarela
+# de vídeo de KDE para apps X11
 systemctl --global mask kunifiedpush-distributor.service 2>/dev/null || true
 for pam in /etc/pam.d/* /usr/lib/pam.d/*; do
   [ -f "$pam" ] && grep -q pam_kwallet "$pam" && sed -i '/pam_kwallet/d' "$pam"
 done
-for inicio in org.kde.kunifiedpush-distributor org.kde.kdeconnect.daemon geoclue-demo-agent; do
+for inicio in org.kde.kunifiedpush-distributor org.kde.kdeconnect.daemon geoclue-demo-agent org.kde.xwaylandvideobridge; do
   rm -fv "/etc/xdg/autostart/$inicio.desktop"
 done
 

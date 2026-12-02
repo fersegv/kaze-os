@@ -99,6 +99,9 @@ modules:
         # equipo no despierta, Kaze lo nota en el siguiente arranque y lo arregla
         - kaze-equipo.service
         - kaze-suspension.service
+        # El mantenimiento que no hace falta para llegar al escritorio, un par
+        # de minutos después de arrancar
+        - kaze-tras-arranque.timer
 
   # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
   - type: script

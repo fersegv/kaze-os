@@ -1,0 +1,7 @@
+[Unit]
+Description=Kaze OS: mantenimiento un par de minutos después de arrancar
+ConditionPathExists=/usr/share/kaze/tras-arranque
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/xargs -r -a /usr/share/kaze/tras-arranque /usr/bin/systemctl start --no-block
