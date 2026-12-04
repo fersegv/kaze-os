@@ -8,7 +8,9 @@
 # Si tu versión no consigue arrancar, se usa la del sistema para que no te quedes fuera.
 #
 # Lo que pasa se guarda en ~/.local/state/kaze/sesion.log (y la vez anterior, en
-# sesion.anterior.log), por si algo falla.
+# sesion.anterior.log), por si algo falla. También va al registro del sistema:
+# se ve con `journalctl -t kaze` (añade -b para lo de este arranque, -f para
+# verlo en directo).
 
 # Bienvenida de Kaze (primer arranque): la cuenta temporal "kaze-bienvenida" solo
 # enseña la Bienvenida (sin barra ni escritorio, y sin bloquear la pantalla)
@@ -26,6 +28,11 @@ registro="$HOME/.local/state/kaze"
 mkdir -p "$registro"
 [ -f "$registro/sesion.log" ] && mv -f "$registro/sesion.log" "$registro/sesion.anterior.log"
 : >"$registro/sesion.log"
+# Una copia al registro del sistema, hasta que se cierre la sesión. Va aparte: si
+# fallara, a Kaze no le afecta (él solo escribe en el archivo)
+if command -v systemd-cat >/dev/null 2>&1; then
+  tail -n +1 --pid=$$ -F "$registro/sesion.log" 2>/dev/null | systemd-cat -t kaze &
+fi
 
 sistema=/usr/bin/kaze-compositor
 desarrollo=""
