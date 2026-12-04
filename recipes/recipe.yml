@@ -65,6 +65,12 @@ modules:
         - efibootmgr
         - mokutil
         - hwdata
+        # Grabar la pantalla (Windows+Alt+R) y compartirla en llamadas y directos
+        # (Discord, Meet, OBS…); el volumen de cada app y la prueba de altavoces
+        - wf-recorder
+        - xdg-desktop-portal-wlr
+        - pipewire-utils
+        - alsa-utils
 
   # 2b. El escritorio Kaze (compilado en la etapa de arriba): /usr/bin/kaze-*,
   #     portales, sesión de systemd…
