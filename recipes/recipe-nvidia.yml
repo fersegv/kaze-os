@@ -3,12 +3,14 @@
 # Kaze OS — 風 (versión con los drivers de NVIDIA)
 #
 # Es Kaze OS tal cual (recipe.yml) más los drivers de NVIDIA. No hay que elegirla
-# a mano: un Kaze OS normal que arranca en un equipo con una gráfica NVIDIA
-# moderna (GTX 16xx, RTX 20xx o posterior) se pasa solo a esta versión
-# (kaze-grafica, en kaze-desktop) y sigue actualizándose desde ella.
+# a mano: un Kaze OS que arranca en un equipo con una gráfica NVIDIA moderna
+# (GTX 16xx, RTX 20xx o posterior) se pasa solo a esta versión (kaze-grafica, en
+# kaze-desktop) y sigue actualizándose desde ella. Las NVIDIA de la generación
+# anterior llevan otro driver: recipe-nvidia-580.yml.
 #
 # Todo lo demás tiene que ir igual que en recipe.yml: si cambias algo allí,
-# cámbialo aquí también. Lo único propio de esta receta es el bloque "NVIDIA".
+# cámbialo aquí y en recipe-nvidia-580.yml. Lo único propio de esta receta es el
+# bloque "NVIDIA".
 #
 # La imagen se publica en ghcr.io/<tu-usuario>/kaze-os-nvidia
 name: kaze-os-nvidia
@@ -97,8 +99,8 @@ modules:
         - kaze-bienvenida-apps.service
         # El menú de arranque "Kaze OS / Windows" (si hay un Windows en el equipo)
         - kaze-menu-arranque.service
-        # Con una gráfica NVIDIA, el sistema se pasa solo a la versión con sus
-        # drivers (kaze-os-nvidia, en recipe-nvidia.yml)
+        # Con una gráfica NVIDIA, el sistema se pasa solo a la versión con el
+        # driver que le toca (recipe-nvidia.yml o recipe-nvidia-580.yml)
         - kaze-grafica-cambiar.service
         - kaze-grafica.service
         # Lo que necesita cada modelo de equipo, y la suspensión vigilada: si un

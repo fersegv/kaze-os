@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Kaze OS (versión NVIDIA) — lo que va alrededor de los drivers.
+# Kaze OS (versiones con drivers de NVIDIA) — lo que va alrededor de los drivers.
+# Vale para las dos: la del driver actual y la del driver 580.
 set -euo pipefail
 
 # Saca un servicio del arranque y lo deja para un par de minutos después
@@ -35,26 +36,49 @@ aplazar() {
   echo "Kaze OS: $unidad pasa a un par de minutos después del arranque"
 }
 
-# Así sabe el sistema que esta es la versión con drivers (lo mira kaze-grafica)
-mkdir -p /usr/share/kaze
-touch /usr/share/kaze/nvidia
-
 # Los drivers tienen que estar de verdad: sin ellos esta versión no tendría
 # sentido (y no habría driver de pantalla), así que mejor que no se publique
-if ! find /usr/lib/modules -name 'nvidia*.ko*' | grep -q .; then
+modulo=$(find /usr/lib/modules -name 'nvidia.ko*' | head -n1)
+if [ -z "$modulo" ]; then
   echo "No están los drivers de NVIDIA" >&2
   exit 1
 fi
 
+# Qué driver es: el actual o el 580 (el de las tarjetas de la generación
+# anterior). Así sabe el sistema qué versión es esta (lo mira kaze-grafica).
+version=$(modinfo -F version "$modulo" 2>/dev/null || true)
+if [ -z "$version" ]; then
+  version=$(rpm -qa --qf '%{NAME} %{VERSION}\n' | sed -n 's/^kmod-nvidia[^ ]* //p' | head -n1)
+fi
+rama=${version%%.*}
+case "$rama" in
+  '' | *[!0-9]*)
+    echo "Aviso: no se sabe qué versión del driver de NVIDIA es: se da por la actual"
+    driver=moderna
+    ;;
+  *)
+    if [ "$rama" -le 580 ]; then driver=580; else driver=moderna; fi
+    ;;
+esac
+echo "Kaze OS: driver de NVIDIA ${version:-desconocido} ($driver)"
+mkdir -p /usr/share/kaze
+echo "$driver" >/usr/share/kaze/nvidia
+
 # Al arrancar: el driver libre (nouveau) fuera y el de NVIDIA llevando la
 # pantalla. Kaze, como todos los escritorios Wayland, lo necesita así. Al
-# suspender, el driver abierto guarda y recupera solo la memoria de la gráfica
-# si recibe los avisos del kernel (no usa los servicios nvidia-suspend/resume
-# del driver cerrado).
+# suspender, el driver actual (el abierto) guarda y recupera solo la memoria de
+# la gráfica si recibe los avisos del kernel; el 580 (cerrado) lo hace con sus
+# servicios nvidia-suspend/resume y no conoce ese ajuste.
 mkdir -p /usr/lib/bootc/kargs.d
-cat >/usr/lib/bootc/kargs.d/10-kaze-nvidia.toml <<'FIN'
+if [ "$driver" = 580 ]; then
+  cat >/usr/lib/bootc/kargs.d/10-kaze-nvidia.toml <<'FIN'
+kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1", "nvidia-drm.fbdev=1"]
+FIN
+else
+  cat >/usr/lib/bootc/kargs.d/10-kaze-nvidia.toml <<'FIN'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1", "nvidia-drm.fbdev=1", "nvidia.NVreg_UseKernelSuspendNotifiers=1"]
 FIN
+fi
 
 # Al arrancar se cargaban a la fuerza, uno detrás de otro y antes de buscar el
 # disco, los drivers de Intel, AMD y NVIDIA, tenga el equipo la gráfica que

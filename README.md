@@ -80,10 +80,17 @@ En **Actions → "Crear ISO en vivo" → Run workflow** se crea `kaze-os-vivo.is
 
 ## Gráficas NVIDIA
 
-Además de `kaze-os` se publica `kaze-os-nvidia`: la misma imagen con los drivers de NVIDIA dentro (`recipes/recipe-nvidia.yml`). Si Kaze OS arranca en un equipo con una gráfica NVIDIA moderna (GTX 16xx, RTX 20xx o posterior), descarga esa versión en segundo plano la primera vez que tiene Internet (o cuando se le pide en Configuración → Gráfica), avisa cuando está y se activa al reiniciar. Mientras tanto, y siempre que los drivers de NVIDIA no puedan cargar, la gráfica va con el driver libre (nouveau). Con el arranque seguro (Secure Boot) activado hay que aceptar una vez la llave de los drivers en la pantalla azul que sale al reiniciar (contraseña `kazeos`): la llave se deja pedida al terminar la descarga y Configuración → Gráfica enseña los cuatro pasos.
+Además de `kaze-os` se publican dos versiones iguales pero con un driver de NVIDIA dentro:
 
-- Para volver a la versión normal: `sudo bootc rollback` (o elegir la entrada anterior en el menú de arranque).
-- Si cambias algo en `recipe.yml`, cámbialo también en `recipe-nvidia.yml`: son iguales salvo el bloque "NVIDIA".
+- `kaze-os-nvidia` (`recipes/recipe-nvidia.yml`): el driver actual, para las GTX 16xx, RTX 20xx y posteriores.
+- `kaze-os-nvidia-580` (`recipes/recipe-nvidia-580.yml`): el driver 580, el último que vale para las GTX 745/750, GTX 9xx, GTX 10xx y GT 1030.
+
+Nadie tiene que elegir. Kaze OS mira qué tarjeta hay, descarga la versión que le toca en segundo plano la primera vez que tiene Internet (o cuando se le pide en Configuración → Gráfica), avisa cuando está y se activa al reiniciar. Si se cambia la tarjeta o el disco pasa a otro equipo, vuelve a mirarlo. Las gráficas de Intel y AMD llevan su driver en el sistema y no necesitan nada.
+
+Mientras llega el driver, y con las NVIDIA más antiguas (para las que NVIDIA ya no publica ninguno), la gráfica va con el driver libre (nouveau) y Kaze pinta la pantalla con el procesador para ir suelto. Con el arranque seguro (Secure Boot) activado hay que aceptar una vez la llave de los drivers en la pantalla azul que sale al reiniciar (contraseña `kazeos`): la llave se deja pedida al terminar la descarga y Configuración → Gráfica enseña los cuatro pasos.
+
+- Para volver a la versión anterior: `sudo bootc rollback` (o elegir la entrada anterior en el menú de arranque).
+- Si cambias algo en `recipe.yml`, cámbialo también en `recipe-nvidia.yml` y `recipe-nvidia-580.yml`: son iguales salvo el bloque "NVIDIA".
 
 ## Cómo se modifica
 

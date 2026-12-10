@@ -26,6 +26,9 @@ jobs:
           - recipe.yml
           # La misma imagen con los drivers de NVIDIA (kaze-os-nvidia)
           - recipe-nvidia.yml
+          # Y con el driver 580, para las NVIDIA de la generación anterior
+          # (kaze-os-nvidia-580)
+          - recipe-nvidia-580.yml
     steps:
       - name: Compilar imagen de Kaze OS
         uses: blue-build/github-action@v1.14
