@@ -99,6 +99,8 @@ modules:
         # El mantenimiento que no hace falta para llegar al escritorio, un par
         # de minutos después de arrancar
         - kaze-tras-arranque.timer
+        # Mientras escribes la contraseña, se deja leído lo que hace falta al entrar
+        - kaze-precalentar.service
 
   # 3. Toques finales de marca (pantalla de arranque, tema KDE por defecto)
   - type: script

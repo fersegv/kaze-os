@@ -67,6 +67,18 @@ done
 mkdir -p /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/boot.automount
 
+# --- Arranque sin esperas de más -------------------------------------------------
+# Lo de las carpetas de red del tipo NFS arranca siempre, lo uses o no, y hace
+# que la pantalla de inicio espere a la red (varios segundos en cada arranque).
+# Se saca del arranque: una carpeta NFS normal se sigue pudiendo montar; quien
+# use NFS con Kerberos lo vuelve a activar con
+# `sudo systemctl enable --now gssproxy nfs-client.target`.
+for unidad in nfs-client.target gssproxy.service; do
+  if systemctl disable "$unidad" 2>/dev/null; then
+    echo "Kaze OS: $unidad ya no arranca solo"
+  fi
+done
+
 # --- Kaze Desktop ---------------------------------------------------------------
 if [ -x /usr/bin/kaze-compositor ]; then
   echo "Kaze OS: Kaze Desktop incluido ($(cat /usr/share/kaze/version 2>/dev/null))"
